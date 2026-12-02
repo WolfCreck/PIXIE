@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXIE</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main id="app">
+    <section id="stage">
+      <canvas id="avatar" width="360" height="360"></canvas>
+      <div id="status"></div>
+      <div id="chat"></div>
+      <form id="composer">
+        <button type="button" id="mic" title="Hold to talk">🎤</button>
+        <input id="text" type="text" placeholder="Talk to PIXIE — or tell her to change herself…" autocomplete="off" />
+        <button type="submit" id="send">Send</button>
+      </form>
+    </section>
+    <aside id="editor">
+      <h2>Persona <span id="dirty" hidden>●</span></h2>
+      <label>Name <input data-path="name" type="text" /></label>
+      <label>Personality <textarea data-path="personality" rows="3"></textarea></label>
+      <label>Greeting style <input data-path="greeting_style" type="text" /></label>
+      <label>Voice <input data-path="speech.voice" type="text" /></label>
+      <label>Speech rate <input data-path="speech.rate" type="number" step="0.1" min="0.5" max="2" /></label>
+      <label>Avatar color <input data-path="avatar.color" type="color" /></label>
+      <label>Eye color <input data-path="avatar.eye_color" type="color" /></label>
+      <div class="row">
+        <button id="save">Save persona</button>
+        <button id="reload">Reload</button>
+      </div>
+      <p class="hint">You can also just ask PIXIE in chat: “be more sarcastic”, “talk slower”, “turn blue”. She edits this herself.</p>
+    </aside>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
