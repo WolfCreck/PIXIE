@@ -5,6 +5,7 @@ A personal AI that **rebuilds itself** on request. Tell it how you want it to lo
 ## What it does
 
 - **Self-editing persona** — say *"be more sarcastic"*, *"talk slower"*, *"turn blue"*, *"never discuss politics"* and PIXIE calls its own `update_persona` tool to rewrite `persona.json`. Every reply after that reflects the change.
+- **File management** — PIXIE can create, read, list and delete files in a workspace folder you choose (e.g. your Desktop). Deletions go to a recoverable `.trash` folder, never permanently erased, and the tools can never escape the workspace folder.
 - **Voice in, voice out** — hold the mic button, speak, get a spoken answer. STT is [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CPU), TTS is [Piper](https://github.com/rhasspy/piper) (CPU).
 - **Animated avatar** — a canvas-drawn face that lip-syncs to its own speech, colored by its current persona.
 - **Memory** — important facts about you go into SQLite (FTS5) and get recalled automatically.
@@ -71,8 +72,9 @@ The persona file is plain JSON — edit it by hand, via the sidebar editor, or b
 ```
 pixie/
   main.py       FastAPI server (chat, listen, persona, audio routes)
-  llm.py        OpenAI-compatible client + tool loop (update_persona, remember, recall)
+  llm.py        OpenAI-compatible client + tool loop (update_persona, remember, recall, file tools)
   persona.py    persona load/save + system prompt builder
+  files.py      workspace-jailed file operations (list/read/write/delete with trash)
   memory.py     SQLite FTS5 memory
   stt.py        faster-whisper (lazy-loaded, CPU int8)
   tts.py        Piper subprocess wrapper
@@ -80,6 +82,18 @@ pixie/
 persona.json    PIXIE's self-edited persona (this IS its identity)
 scripts/        voice downloader
 ```
+
+## Letting PIXIE manage your Desktop (or any folder)
+
+By default file tools are jailed to `data/workspace` inside the repo. To give
+PIXIE your Desktop, add this to `.env` and restart:
+
+```ini
+PIXIE_WORKSPACE_DIR=C:\Users\you\Desktop
+```
+
+PIXIE can then create/edit/delete files there on request — and *only* there.
+Deleted items land in a hidden `workspace/.trash` folder.
 
 ## API reference
 

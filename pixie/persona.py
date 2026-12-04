@@ -71,6 +71,9 @@ def _deep_merge(base: dict, override: dict) -> dict:
 
 def build_system_prompt() -> str:
     persona = load()
+    from . import config, files
+
+    workspace = str(files.ensure_workspace())
     return f"""You are {persona['name']}, a personal AI assistant with a self-editable persona.
 
 CURRENT PERSONA (this defines exactly how you look, sound and behave right now):
@@ -89,4 +92,10 @@ HOW TO BEHAVE:
 - Use the remember tool to store important facts or preferences about the user,
   and recall to look them up when relevant.
 - Respect the boundaries list strictly.
+- FILE TOOLS: you can manage files in the user's workspace folder ({workspace})
+  with list_files, read_file, write_file and delete_file. Paths are relative to
+  that workspace. delete_file moves items to a recoverable trash, it never
+  permanently erases. After creating, changing or deleting a file, clearly say
+  what you did and where. If asked to touch anything outside the workspace,
+  explain the limit instead of guessing other paths.
 - When nothing needs to change, do NOT call any tool. Just reply as {persona['name']}."""

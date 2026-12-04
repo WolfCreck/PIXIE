@@ -23,5 +23,9 @@ WHISPER_MODEL = os.getenv("PIXIE_WHISPER_MODEL", "small")
 PIPER_BIN = os.getenv("PIXIE_PIPER_BIN", "piper")
 PIPER_VOICE_DIR = os.getenv("PIXIE_PIPER_VOICE_DIR", os.path.join(DATA_DIR, "voices"))
 
+# Folder PIXIE's file tools may touch. Set this to e.g. C:\Users\you\Desktop
+# to let PIXIE manage your desktop files. It can never escape this folder.
+WORKSPACE_DIR = os.getenv("PIXIE_WORKSPACE_DIR", os.path.join(DATA_DIR, "workspace"))
+
 HISTORY_LIMIT = 20
 MAX_TOOL_ROUNDS = 3
