@@ -187,6 +187,7 @@ def chat(text: str) -> dict:
         hints = {
             401: "The API key is missing or wrong — check PIXIE_LLM_API_KEY in .env.",
             402: "Your API account has no credits. Add billing on your provider's console, or switch to a local Ollama model in .env.",
+            404: "The model ID was not found on this provider — check PIXIE_LLM_MODEL against the exact id on the provider's model list (free model ids on OpenRouter change often).",
             429: "Rate limited — wait a bit and try again.",
         }
         hint = hints.get(status, f"The LLM API returned HTTP {status}.")
