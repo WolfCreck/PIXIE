@@ -27,5 +27,11 @@ PIPER_VOICE_DIR = os.getenv("PIXIE_PIPER_VOICE_DIR", os.path.join(DATA_DIR, "voi
 # to let PIXIE manage your desktop files. It can never escape this folder.
 WORKSPACE_DIR = os.getenv("PIXIE_WORKSPACE_DIR", os.path.join(DATA_DIR, "workspace"))
 
+# Business email (Phase 1: SMTP — Gmail app password, Outlook, etc.)
+SMTP_HOST = os.getenv("PIXIE_SMTP_HOST", "")
+SMTP_PORT = int(os.getenv("PIXIE_SMTP_PORT", "587"))
+SMTP_USER = os.getenv("PIXIE_SMTP_USER", "")
+SMTP_PASS = os.getenv("PIXIE_SMTP_PASS", "")
+
 HISTORY_LIMIT = 20
 MAX_TOOL_ROUNDS = 3
