@@ -46,9 +46,8 @@ def synthesize(text: str) -> str | None:
                 "--length-scale", str(length_scale),
                 "--output_file", out_path,
             ],
-            input=text,
+            input=text.encode("utf-8"),
             capture_output=True,
-            text=True,
             timeout=120,
         )
         if proc.returncode != 0:

@@ -182,11 +182,20 @@ def chat(text: str) -> dict:
     """Send a user message, run the tool loop, return reply + changed flags."""
     try:
         return _chat_inner(text)
+    except requests.ConnectionError as exc:
+        log.warning("LLM connection failed: %s", exc)
+        hint = ""
+        if "localhost" in config.LLM_BASE_URL or "127.0.0.1" in config.LLM_BASE_URL:
+            hint = (" Nothing is answering at " + config.LLM_BASE_URL +
+                    " — is Ollama installed and running? Start it (tray icon or `ollama serve`), "
+                    "then pull the model once with: ollama pull " + config.LLM_MODEL)
+        return {"reply": f"⚠️ I can't reach my brain right now. {hint}", "persona_changed": False}
     except requests.HTTPError as exc:
         status = exc.response.status_code if exc.response is not None else 0
         hints = {
             401: "The API key is missing or wrong — check PIXIE_LLM_API_KEY in .env.",
             402: "Your API account has no credits. Add billing on your provider's console, or switch to a local Ollama model in .env.",
+            404: "The model ID was not found on this provider — check PIXIE_LLM_MODEL. For Ollama, run: ollama pull " + config.LLM_MODEL,
             429: "Rate limited — wait a bit and try again.",
         }
         hint = hints.get(status, f"The LLM API returned HTTP {status}.")
