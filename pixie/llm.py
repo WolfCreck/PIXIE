@@ -6,7 +6,7 @@ from typing import Any
 
 import requests
 
-from . import config, memory, persona
+from . import config, files, memory, persona
 
 log = logging.getLogger("pixie.llm")
 
@@ -62,6 +62,62 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_files",
+            "description": "List files and folders in your workspace (optionally a subfolder).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "subdir": {"type": "string", "description": "Optional subfolder, relative to the workspace root"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_file",
+            "description": "Read a text file from the workspace.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "File path relative to the workspace root"},
+                },
+                "required": ["path"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "write_file",
+            "description": "Create or overwrite a text file in the workspace. Parent folders are created automatically.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "File path relative to the workspace root"},
+                    "content": {"type": "string"},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "delete_file",
+            "description": "Move a file or folder out of the way into the workspace trash (recoverable, not permanently erased).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Path relative to the workspace root"},
+                },
+                "required": ["path"],
+            },
+        },
+    },
 ]
 
 _history: list[dict] = []
@@ -103,6 +159,14 @@ def _run_tool(name: str, args: dict[str, Any]) -> str:
     if name == "recall":
         found = memory.recall(args.get("query", ""))
         return json.dumps(found) if found else "No matching memories."
+    if name == "list_files":
+        return files.list_files(args.get("subdir", ""))
+    if name == "read_file":
+        return files.read_file(args.get("path", ""))
+    if name == "write_file":
+        return files.write_file(args.get("path", ""), args.get("content", ""))
+    if name == "delete_file":
+        return files.delete_file(args.get("path", ""))
     return f"Unknown tool: {name}"
 
 
