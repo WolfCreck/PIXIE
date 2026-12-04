@@ -180,6 +180,21 @@ def _system_messages() -> list[dict]:
 
 def chat(text: str) -> dict:
     """Send a user message, run the tool loop, return reply + changed flags."""
+    try:
+        return _chat_inner(text)
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else 0
+        hints = {
+            401: "The API key is missing or wrong — check PIXIE_LLM_API_KEY in .env.",
+            402: "Your API account has no credits. Add billing on your provider's console, or switch to a local Ollama model in .env.",
+            429: "Rate limited — wait a bit and try again.",
+        }
+        hint = hints.get(status, f"The LLM API returned HTTP {status}.")
+        log.warning("LLM API error %s: %s", status, exc)
+        return {"reply": f"⚠️ I can't reach my brain right now. {hint}", "persona_changed": False}
+
+
+def _chat_inner(text: str) -> dict:
     _history.append({"role": "user", "content": text})
     messages = _system_messages() + _history[-config.HISTORY_LIMIT:]
 
