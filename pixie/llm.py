@@ -6,7 +6,7 @@ from typing import Any
 
 import requests
 
-from . import config, files, memory, persona
+from . import business, config, emailx, files, memory, persona, sitegen
 
 log = logging.getLogger("pixie.llm")
 
@@ -118,6 +118,77 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_customer",
+            "description": "Save a customer's contact details in the business database.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "contact": {"type": "string", "description": "Email, phone or handle"},
+                    "channel": {"type": "string", "description": "email, whatsapp, telegram, instagram..."},
+                    "notes": {"type": "string"},
+                },
+                "required": ["name", "contact"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_customers",
+            "description": "Search saved customers by name, contact or notes.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_email",
+            "description": "Send a real email to a customer. Only send when the user asked you to.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "to": {"type": "string"},
+                    "subject": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+                "required": ["to", "subject", "body"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "build_website",
+            "description": "Create or update the business website (a static site in the workspace) from the given content.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "object",
+                        "properties": {
+                            "title": {"type": "string"},
+                            "tagline": {"type": "string"},
+                            "about": {"type": "string"},
+                            "services": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "description": {"type": "string"}}}},
+                            "contact": {"type": "object"},
+                            "accent": {"type": "string", "description": "Hex accent color"},
+                        },
+                        "required": ["title"],
+                    },
+                },
+                "required": ["content"],
+            },
+        },
+    },
 ]
 
 _history: list[dict] = []
@@ -167,6 +238,16 @@ def _run_tool(name: str, args: dict[str, Any]) -> str:
         return files.write_file(args.get("path", ""), args.get("content", ""))
     if name == "delete_file":
         return files.delete_file(args.get("path", ""))
+    if name == "add_customer":
+        return business.add_customer(
+            args.get("name", ""), args.get("contact", ""),
+            args.get("channel", "email"), args.get("notes", ""))
+    if name == "find_customers":
+        return business.find_customers(args.get("query", ""))
+    if name == "send_email":
+        return emailx.send_email(args.get("to", ""), args.get("subject", ""), args.get("body", ""))
+    if name == "build_website":
+        return sitegen.build_website(args.get("content") or {})
     return f"Unknown tool: {name}"
 
 

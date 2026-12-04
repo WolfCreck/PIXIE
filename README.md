@@ -6,6 +6,7 @@ A personal AI that **rebuilds itself** on request. Tell it how you want it to lo
 
 - **Self-editing persona** — say *"be more sarcastic"*, *"talk slower"*, *"turn blue"*, *"never discuss politics"* and PIXIE calls its own `update_persona` tool to rewrite `persona.json`. Every reply after that reflects the change.
 - **File management** — PIXIE can create, read, list and delete files in a workspace folder you choose (e.g. your Desktop). Deletions go to a recoverable `.trash` folder, never permanently erased, and the tools can never escape the workspace folder.
+- **Business assistant** — PIXIE keeps customer records, sends email on your behalf (you approve each send), and builds/updates a static business website from chat.
 - **Voice in, voice out** — hold the mic button, speak, get a spoken answer. STT is [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CPU), TTS is [Piper](https://github.com/rhasspy/piper) (CPU).
 - **Animated avatar** — a canvas-drawn face that lip-syncs to its own speech, colored by its current persona.
 - **Memory** — important facts about you go into SQLite (FTS5) and get recalled automatically.
@@ -94,6 +95,34 @@ PIXIE_WORKSPACE_DIR=C:\Users\you\Desktop
 
 PIXIE can then create/edit/delete files there on request — and *only* there.
 Deleted items land in a hidden `workspace/.trash` folder.
+
+## Business mode (Phase 1)
+
+Add your email settings to `.env` (Gmail example):
+
+```ini
+PIXIE_SMTP_HOST=smtp.gmail.com
+PIXIE_SMTP_PORT=587
+PIXIE_SMTP_USER=you@gmail.com
+PIXIE_SMTP_PASS=<App Password — myaccount.google.com/apppasswords>
+```
+
+Then in chat:
+
+- `"save a customer: Sara, sara@example.com, interested in the premium plan"`
+- `"email Sara a friendly follow-up about her quote"` — PIXIE drafts, you confirm, she sends
+- `"build me a website for my coffee shop called Roast House"` — she generates a static site in `workspace/business-site/`; upload the folder to Netlify/GitHub Pages/your host
+
+## Roadmap (social + WhatsApp)
+
+Posting to social platforms requires official developer approvals:
+
+| Platform | Path | Wait time |
+|---|---|---|
+| Instagram / Facebook | Meta business app verification | ~1-2 weeks |
+| TikTok | TikTok developer app | review varies |
+| YouTube | Google Cloud OAuth project | same-day setup |
+| WhatsApp | WhatsApp Business Cloud API | Meta business account |
 
 ## API reference
 
